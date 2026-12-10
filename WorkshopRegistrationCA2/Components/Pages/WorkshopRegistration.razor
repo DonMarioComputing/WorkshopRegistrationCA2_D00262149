@@ -1,0 +1,182 @@
+@page "/"
+@rendermode InteractiveServer
+@using Registration = WorkshopRegistrationCA2.Models.WorkshopRegistration
+@inject WorkshopApiService ApiService
+
+<PageTitle>Workshop Registration</PageTitle>
+
+<div class="page-heading">
+    <span class="eyebrow">WORKSHOP SIGN-UP</span>
+    <h1>Register for a workshop</h1>
+    <p>Choose your workshop and get useful travel and scheduling information.</p>
+    <p class="schedule"><strong>Location:</strong> Dublin, Ireland <span> | </span>
+        <strong>Workshop date:</strong> @workshopDate.ToString("dddd, dd MMMM yyyy")</p>
+</div>
+
+<section class="card" aria-labelledby="form-heading">
+    <h2 id="form-heading">Participant details</h2>
+    @if (errors.Count > 0)
+    {
+        <div class="notice error" role="alert">
+            <strong>Please correct the following:</strong>
+            <ul>
+                @foreach (string error in errors)
+                {
+                    <li>@error</li>
+                }
+            </ul>
+        </div>
+    }
+
+    <form novalidate @onsubmit="RegisterAsync" @onsubmit:preventDefault>
+        <fieldset disabled="@busy">
+            <div class="field">
+                <label for="firstName">First name</label>
+                <input id="firstName" type="text" @bind="firstName" @bind:event="oninput"
+                       autocomplete="given-name" placeholder="Enter your first name" required maxlength="40" />
+            </div>
+            <div class="field">
+                <label for="age">Age</label>
+                <input id="age" type="number" @bind="ageText" @bind:event="oninput"
+                       min="16" max="110" step="1" placeholder="Enter your age" required />
+                <small>Participants must be between 16 and 110 years old.</small>
+            </div>
+            <div class="field">
+                <label for="workshop">Workshop</label>
+                <select id="workshop" @bind="workshop" required>
+                    <option value="">-- Choose a workshop --</option>
+                    @foreach (string option in RegistrationValidator.Workshops)
+                    {
+                        <option value="@option">@option</option>
+                    }
+                </select>
+            </div>
+            <div class="checkbox-row">
+                <input id="laptop" type="checkbox" @bind="needsLaptop" />
+                <label for="laptop">I require a laptop</label>
+            </div>
+            <div class="actions">
+                <button type="submit" class="primary" @onclick="RegisterAsync" @onclick:preventDefault>Register</button>
+                <button type="button" class="secondary" @onclick="ResetForm">Clear</button>
+            </div>
+        </fieldset>
+    </form>
+</section>
+
+@if (registration is not null)
+{
+    <section class="card confirmation" aria-labelledby="confirmation-heading" role="status">
+        <h2 id="confirmation-heading">Registration successful!</h2>
+        <p>Your registration details have been accepted for this demonstration.</p>
+        <dl>
+            <dt>Name</dt><dd>@registration.FirstName</dd>
+            <dt>Age</dt><dd>@registration.Age</dd>
+            <dt>Workshop</dt><dd>@registration.Workshop</dd>
+            <dt>Laptop required</dt><dd>@(registration.NeedsLaptop ? "Yes" : "No")</dd>
+            <dt>Location</dt><dd>@registration.Location</dd>
+            <dt>Date</dt><dd>@registration.WorkshopDate.ToString("dd MMM yyyy")</dd>
+        </dl>
+    </section>
+    <section class="card" aria-labelledby="api-heading" aria-busy="@busy">
+        <h2 id="api-heading">Workshop information</h2>
+        @if (busy)
+        {
+            <p role="status">Loading information from both APIs...</p>
+        }
+        <div class="api-grid">
+            <article class="api-panel">
+                <h3>Weather forecast</h3>
+                <p class="muted">Open-Meteo | Dublin | @registration.WorkshopDate.ToString("dd MMM")</p>
+                @if (weather is not null)
+                {
+                    <p class="@(weather.Success ? "" : "api-error")" role="@(weather.Success ? "status" : "alert")">@weather.Message</p>
+                }
+                <a href="https://open-meteo.com/en/docs" target="_blank" rel="noopener noreferrer">Source: Open-Meteo</a>
+            </article>
+            <article class="api-panel">
+                <h3>Public holiday check</h3>
+                <p class="muted">Nager.Holidays | Ireland | @registration.WorkshopDate.Year</p>
+                @if (holiday is not null)
+                {
+                    <p class="@(holiday.Success ? "" : "api-error")" role="@(holiday.Success ? "status" : "alert")">@holiday.Message</p>
+                }
+                <a href="https://nagerholidays.com/api" target="_blank" rel="noopener noreferrer">Source: Nager.Holidays</a>
+            </article>
+        </div>
+        <p class="muted">Registration confirmation does not depend on either external API.</p>
+        <button type="button" class="secondary" disabled="@busy" @onclick="LoadInformationAsync">Refresh API information</button>
+    </section>
+}
+<p class="privacy">Academic demonstration: registration is held in the current Blazor session only. Refreshing the page clears it. Personal details are not sent to either API.</p>
+
+@code {
+    private string firstName = "";
+    private string ageText = "";
+    private string workshop = "";
+    private bool needsLaptop;
+    private bool busy;
+    private DateOnly workshopDate = WorkshopSchedule.NextSaturday(WorkshopSchedule.TodayInDublin());
+    private List<string> errors = new();
+    private Registration? registration;
+    private ApiResult? weather;
+    private ApiResult? holiday;
+
+    private async Task RegisterAsync()
+    {
+        if (busy) return;
+
+        //remove previous results and validate before creating a new object
+        registration = null;
+        weather = null;
+        holiday = null;
+        errors = RegistrationValidator.Validate(firstName, ageText, workshop);
+        if (errors.Count > 0) return;
+
+        int age = int.Parse(ageText, System.Globalization.CultureInfo.InvariantCulture);
+        DateOnly currentDate = WorkshopSchedule.NextSaturday(WorkshopSchedule.TodayInDublin());
+        if (workshopDate != currentDate)
+        {
+            workshopDate = currentDate;
+            errors.Add("The workshop date has changed. Please check the new date and register again.");
+            return;
+        }
+
+        registration = new Registration(firstName, age, workshop, needsLaptop, workshopDate);
+        await LoadInformationAsync();
+    }
+
+    private async Task LoadInformationAsync()
+    {
+        if (registration is null || busy) return;
+        busy = true;
+        weather = null;
+        holiday = null;
+        try
+        {
+            // Start both requests independently so a handled failure in one doesn't cancel the other
+            Task<ApiResult> weatherTask = ApiService.GetWeatherAsync(registration.WorkshopDate);
+            Task<ApiResult> holidayTask = ApiService.GetHolidayAsync(registration.WorkshopDate);
+            await Task.WhenAll(weatherTask, holidayTask);
+            weather = await weatherTask;
+            holiday = await holidayTask;
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private void ResetForm()
+    {
+        if (busy) return;
+        firstName = "";
+        ageText = "";
+        workshop = "";
+        needsLaptop = false;
+        errors.Clear();
+        registration = null;
+        weather = null;
+        holiday = null;
+        workshopDate = WorkshopSchedule.NextSaturday(WorkshopSchedule.TodayInDublin());
+    }
+}
