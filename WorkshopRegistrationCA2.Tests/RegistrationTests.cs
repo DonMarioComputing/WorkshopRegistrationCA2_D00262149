@@ -77,6 +77,16 @@ public class RegistrationTests
     }
 
     [TestMethod]
+    public void NextSaturday_OnSunday_ReturnsUpcomingSaturday()
+    {
+        var today = new DateOnly(2026, 12, 13);
+        var result = WorkshopSchedule.NextSaturday(today);
+
+        Assert.AreEqual(
+            new DateOnly(2026, 12, 19), result);
+    }
+    
+    [TestMethod]
     public void MissingDetails_ReturnThreeErrors()
     {
         var errors = RegistrationValidator.Validate(
@@ -84,5 +94,7 @@ public class RegistrationTests
 
         Assert.AreEqual(3, errors.Count);
     }
+
+
 
 }
