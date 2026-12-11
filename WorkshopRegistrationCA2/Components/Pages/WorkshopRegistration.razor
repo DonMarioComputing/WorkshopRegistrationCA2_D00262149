@@ -67,7 +67,7 @@
 {
     <section class="card confirmation" aria-labelledby="confirmation-heading" role="status">
         <h2 id="confirmation-heading">Registration successful!</h2>
-        <p>Your registration details have been accepted for this demonstration.</p>
+        <p>Your registration details have been accepted</p>
         <dl>
             <dt>Name</dt><dd>@registration.FirstName</dd>
             <dt>Age</dt><dd>@registration.Age</dd>
@@ -103,11 +103,9 @@
                 <a href="https://nagerholidays.com/api" target="_blank" rel="noopener noreferrer">Source: Nager.Holidays</a>
             </article>
         </div>
-        <p class="muted">Registration confirmation does not depend on either external API.</p>
         <button type="button" class="secondary" disabled="@busy" @onclick="LoadInformationAsync">Refresh API information</button>
     </section>
 }
-<p class="privacy">Academic demonstration: registration is held in the current Blazor session only. Refreshing the page clears it. Personal details are not sent to either API.</p>
 
 @code {
     private string firstName = "";
@@ -153,7 +151,7 @@
         holiday = null;
         try
         {
-            // Start both requests independently so a handled failure in one doesn't cancel the other
+            //start both requests independently so a handled failure in one doesn't cancel the other
             Task<ApiResult> weatherTask = ApiService.GetWeatherAsync(registration.WorkshopDate);
             Task<ApiResult> holidayTask = ApiService.GetHolidayAsync(registration.WorkshopDate);
             await Task.WhenAll(weatherTask, holidayTask);
