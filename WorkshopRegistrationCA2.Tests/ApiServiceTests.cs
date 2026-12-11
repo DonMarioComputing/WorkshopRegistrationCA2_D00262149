@@ -88,6 +88,17 @@ public class ApiServiceTests
     }
 
     [TestMethod]
+    public async Task Holiday_EmptyResponse_ReturnsError()
+    {
+        using var client = new HttpClient(
+            new FakeHandler(HttpStatusCode.OK, "[]"));
+        var result = await CreateService(client)
+        .GetHolidayAsync(new DateOnly(2026, 12, 12));
+
+        Assert.IsFalse(result.Success);
+    }
+
+    [TestMethod]
     public async Task Holiday_MatchingDate_ReturnsHolidayName()
     {
         string json = """
