@@ -39,7 +39,6 @@ public class ApiServiceTests
     {
         using var client = new HttpClient(
             new FakeHandler(HttpStatusCode.OK, "invalid json"));
-
         var result = await CreateService(client)
             .GetWeatherAsync(new DateOnly(2026, 12, 12));
 
@@ -61,7 +60,27 @@ public class ApiServiceTests
 
         using var client = new HttpClient(
             new FakeHandler(HttpStatusCode.OK, json));
+        var result = await CreateService(client)
+            .GetWeatherAsync(new DateOnly(2026, 12, 12));
 
+        Assert.IsFalse(result.Success);
+    }
+
+    [TestMethod]
+    public async Task Weather_DateNotAvailable_ReturnsError()
+    {
+        string json = """
+            {
+              "daily": {
+                "time": ["2026-12-11"],
+                "temperature_2m_max": [10],
+                "precipitation_probability_max": [20]
+              }
+            }
+            """;
+
+        using var client = new HttpClient(
+            new FakeHandler(HttpStatusCode.OK, json));
         var result = await CreateService(client)
             .GetWeatherAsync(new DateOnly(2026, 12, 12));
 
