@@ -33,6 +33,18 @@ public class ApiServiceTests
         var result = await CreateService(client).GetWeatherAsync(new DateOnly(2026, 12, 12));
         Assert.IsFalse(result.Success);
     }
+    
+    [TestMethod]
+    public async Task Weather_InvalidJson_ReturnsError()
+    {
+        using var client = new HttpClient(
+            new FakeHandler(HttpStatusCode.OK, "invalid json"));
+
+        var result = await CreateService(client)
+            .GetWeatherAsync(new DateOnly(2026, 12, 12));
+
+        Assert.IsFalse(result.Success);
+    }
 
     [TestMethod]
     public async Task Holiday_MatchingDate_ReturnsHolidayName()
