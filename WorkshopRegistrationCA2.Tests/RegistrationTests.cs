@@ -1,0 +1,74 @@
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using WorkshopRegistrationCA2.Models;
+
+namespace WorkshopRegistrationCA2.Tests;
+
+[TestClass]
+public class RegistrationTests
+{
+    [TestMethod]
+    public void ValidDetails_ReturnNoErrors()
+    {
+        var errors = RegistrationValidator.Validate("Mario", "25", "Web Development");
+        Assert.AreEqual(0, errors.Count);
+    }
+
+    [TestMethod]
+    [DataRow("16")]
+    [DataRow("110")]
+    public void BoundaryAges_AreAccepted(string age)
+    {
+        Assert.AreEqual(0, RegistrationValidator.Validate("Mario", age, "Algorithms").Count);
+    }
+
+    [TestMethod]
+    [DataRow("15")]
+    [DataRow("111")]
+    [DataRow("-2")]
+    [DataRow("20.5")]
+    [DataRow("abc")]
+    [DataRow("")]
+    public void InvalidAge_ReturnsError(string age)
+    {
+        var errors = RegistrationValidator.Validate("Mario", age, "Algorithms");
+        Assert.IsTrue(errors.Count > 0);
+    }
+
+    [TestMethod]
+    public void EmptyNameAndWorkshop_ReturnTwoErrors()
+    {
+        Assert.AreEqual(2, RegistrationValidator.Validate("  ", "25", "").Count);
+    }
+
+    [TestMethod]
+    public void UnknownWorkshop_IsRejected()
+    {
+        Assert.AreEqual(1, RegistrationValidator.Validate("Mario", "25", "Unknown").Count);
+    }
+
+    [TestMethod]
+    public void InvalidName_IsRejected()
+    {
+        Assert.AreEqual(1, RegistrationValidator.Validate("Mario123", "25", "Algorithms").Count);
+    }
+
+    [TestMethod]
+    public void Constructor_StoresRegistrationDetails()
+    {
+        var date = new DateOnly(2026, 12, 12);
+        var registration = new WorkshopRegistration(" Mario ", 25, "Algorithms", true, date);
+        Assert.AreEqual("Mario", registration.FirstName);
+        Assert.AreEqual(25, registration.Age);
+        Assert.AreEqual("Algorithms", registration.Workshop);
+        Assert.IsTrue(registration.NeedsLaptop);
+        Assert.AreEqual(date, registration.WorkshopDate);
+        Assert.AreEqual("Dublin, Ireland", registration.Location);
+    }
+
+    [TestMethod]
+    public void NextSaturday_OnSaturday_ReturnsFollowingWeek()
+    {
+        Assert.AreEqual(new DateOnly(2026, 12, 19),
+            WorkshopSchedule.NextSaturday(new DateOnly(2026, 12, 12)));
+    }
+}
