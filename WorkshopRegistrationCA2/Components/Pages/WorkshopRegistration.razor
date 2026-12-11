@@ -38,8 +38,12 @@
             <div class="field">
                 <label for="age">Age</label>
                 <input id="age" type="number" @bind="ageText" @bind:event="oninput"
-                       min="16" max="110" step="1" placeholder="Enter your age" required />
-                <small>Participants must be between 16 and 110 years old.</small>
+                       min="@RegistrationValidator.MinimumAge" max="@RegistrationValidator.MaximumAge" step="1" placeholder="Enter your age" required />
+                <small>
+                    Participants must be between
+                    @RegistrationValidator.MinimumAge and
+                    @RegistrationValidator.MaximumAge years old.
+                </small>
             </div>
             <div class="field">
                 <label for="workshop">Workshop</label>
