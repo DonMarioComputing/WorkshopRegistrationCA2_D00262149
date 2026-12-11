@@ -28,7 +28,11 @@ public class RegistrationTests
     [DataRow("20.5")]
     [DataRow("abc")]
     [DataRow("")]
-    public void InvalidAge_ReturnsError(string age)
+    [DataRow("0")]
+    [DataRow("999")]
+    [DataRow("2147483648")]
+    [DataRow(" ")]
+        public void InvalidAge_ReturnsError(string age)
     {
         var errors = RegistrationValidator.Validate("Mario", age, "Algorithms");
         Assert.IsTrue(errors.Count > 0);
