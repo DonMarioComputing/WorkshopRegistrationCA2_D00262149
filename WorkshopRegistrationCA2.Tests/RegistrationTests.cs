@@ -70,6 +70,19 @@ public class RegistrationTests
     }
 
     [TestMethod]
+    public void Constructor_LaptopNotRequired()
+    {
+        var registration = new WorkshopRegistration(
+            "Mario",
+            25,
+            "Web Development",
+            false,
+            new DateOnly(2026, 12, 12));
+
+        Assert.IsFalse(registration.NeedsLaptop);
+    }
+
+    [TestMethod]
     public void NextSaturday_OnSaturday_ReturnsFollowingWeek()
     {
         Assert.AreEqual(new DateOnly(2026, 12, 19),
