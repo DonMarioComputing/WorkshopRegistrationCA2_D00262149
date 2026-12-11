@@ -39,4 +39,6 @@ dd { margin: 0; overflow-wrap: anywhere; }
 .api-panel { background: #f6f8fa; border: 1px solid #d8e2e8; padding: 16px; border-radius: 6px; }
 .api-error { color: #8d2923; font-weight: 600; }
 .site-footer { text-align: center; color: #506477; padding: 18px; font-size: 14px; }
+.primary:hover:not(:disabled) {background: #124e61;}
+.secondary:hover:not(:disabled) {background: #e4edf4;}
 @media (max-width: 600px) { .page-container { padding: 0 14px; margin: 20px auto; } .card { padding: 16px; } .api-grid { grid-template-columns: 1fr; } .schedule span { display: block; font-size: 0; } }
