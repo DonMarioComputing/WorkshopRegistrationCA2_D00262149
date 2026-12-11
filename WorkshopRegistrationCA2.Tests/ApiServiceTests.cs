@@ -47,6 +47,28 @@ public class ApiServiceTests
     }
 
     [TestMethod]
+    public async Task Weather_InvalidRainProbability_ReturnsError()
+    {
+        string json = """
+            {
+              "daily": {
+                "time": ["2026-12-12"],
+                "temperature_2m_max": [12],
+                "precipitation_probability_max": [101]
+              }
+            }
+            """;
+
+        using var client = new HttpClient(
+            new FakeHandler(HttpStatusCode.OK, json));
+
+        var result = await CreateService(client)
+            .GetWeatherAsync(new DateOnly(2026, 12, 12));
+
+        Assert.IsFalse(result.Success);
+    }
+
+    [TestMethod]
     public async Task Holiday_MatchingDate_ReturnsHolidayName()
     {
         string json = """
