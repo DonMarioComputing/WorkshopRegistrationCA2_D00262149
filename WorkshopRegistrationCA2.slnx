@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="WorkshopRegistrationCA2/WorkshopRegistrationCA2.csproj" />
+  <Project Path="WorkshopRegistrationCA2.Tests/WorkshopRegistrationCA2.Tests.csproj" />
+</Solution>
