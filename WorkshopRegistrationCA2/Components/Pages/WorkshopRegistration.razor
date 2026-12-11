@@ -33,7 +33,7 @@
             <div class="field">
                 <label for="firstName">First name</label>
                 <input id="firstName" type="text" @bind="firstName" @bind:event="oninput"
-                       autocomplete="given-name" placeholder="Enter your first name" required maxlength="40" />
+                       autocomplete="given-name" placeholder="Enter your first name" required maxlength="@RegistrationValidator.MaximumNameLength" />
             </div>
             <div class="field">
                 <label for="age">Age</label>

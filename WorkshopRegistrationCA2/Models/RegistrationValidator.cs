@@ -8,6 +8,8 @@ public static class RegistrationValidator
 {
     public const int MinimumAge = 16;
     public const int MaximumAge = 110;
+    public const int MinimumNameLength = 2;
+    public const int MaximumNameLength = 40;
 
     //one source of workshop options for both, form and validation
     public static IReadOnlyList<string> Workshops { get; } = Array.AsReadOnly(new[]
@@ -23,8 +25,12 @@ public static class RegistrationValidator
 
         if (string.IsNullOrWhiteSpace(name))
             errors.Add("Please enter your first name.");
-        else if (name.Length < 2 || name.Length > 40)
-            errors.Add("Your first name must be between 2 and 40 characters.");
+        else if (name.Length < MinimumNameLength ||
+                 name.Length > MaximumNameLength)
+        {
+            errors.Add($"Your first name must be between " +
+                $"{MinimumNameLength} and {MaximumNameLength} characters.");
+        }
         else if (!Regex.IsMatch(name, @"^[\p{L}][\p{L} '\-]*$"))
             errors.Add("Use letters, spaces, apostrophes or hyphens in your name.");
 
