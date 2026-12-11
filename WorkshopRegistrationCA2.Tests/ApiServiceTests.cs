@@ -124,6 +124,29 @@ public class ApiServiceTests
     }
 
     [TestMethod]
+    public async Task Holiday_NoLaterHoliday_ReturnsInformation()
+    {
+        string json = """
+            [{
+              "date": "2026-12-25",
+              "name": "Christmas Day",
+              "nationalHoliday": true,
+              "holidayTypes": ["Public"]
+            }]
+            """;
+
+        using var client = new HttpClient(
+            new FakeHandler(HttpStatusCode.OK, json));
+        var result = await CreateService(client)
+            .GetHolidayAsync(new DateOnly(2026, 12, 31));
+
+        Assert.IsTrue(result.Success);
+
+        StringAssert.Contains(
+            result.Message, "No later national public holiday");
+    }
+
+    [TestMethod]
     public async Task FailedHttpRequest_ReturnsErrorsForBothApis()
     {
         using var client = new HttpClient(new FakeHandler(HttpStatusCode.ServiceUnavailable, ""));
