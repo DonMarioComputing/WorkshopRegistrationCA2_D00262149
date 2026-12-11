@@ -57,6 +57,15 @@ public class RegistrationTests
     }
 
     [TestMethod]
+    public void ShortName_IsRejected()
+    {
+        var errors = RegistrationValidator.Validate(
+            "A", "25", "Algorithms");
+
+        Assert.AreEqual(1, errors.Count);
+    }
+
+    [TestMethod]
     public void Constructor_StoresRegistrationDetails()
     {
         var date = new DateOnly(2026, 12, 12);
