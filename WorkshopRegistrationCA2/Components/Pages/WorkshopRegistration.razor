@@ -71,6 +71,8 @@
 {
     <section class="card confirmation" aria-labelledby="confirmation-heading" role="status">
         <h2 id="confirmation-heading">Registration successful!</h2>
+        //display registration summary using ToString method(Missed this on CA1)
+        <p>@registration.ToString()</p>
         <p>Your registration details have been accepted</p>
         <dl>
             <dt>Name</dt><dd>@registration.FirstName</dd>
