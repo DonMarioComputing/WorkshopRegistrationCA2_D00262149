@@ -11,6 +11,8 @@ public class WorkshopApiService
     private readonly string _weatherUrl;
     private readonly string _holidayUrl;
 
+    //receive HttpClient through dependency injection instead of
+    //creating a new client for every API request so it is easy to test
     public WorkshopApiService(HttpClient client, IConfiguration configuration)
     {
         _client = client;
@@ -49,6 +51,8 @@ public class WorkshopApiService
             return new ApiResult(true, $"Forecast high: {temperature:0.0} °C. " +
                 $"Maximum rain probability: {rain}%. {advice}");
         }
+        //handle expected API errors, including connection failures,
+        //timeouts, invalid JSON and incomplete response data
         catch (Exception ex) when (ex is HttpRequestException or JsonException or
                                    OperationCanceledException or InvalidDataException or
                                    NotSupportedException or InvalidOperationException or UriFormatException)
@@ -71,21 +75,26 @@ public class WorkshopApiService
                 h.HolidayTypes is null))
                 throw new InvalidDataException("Missing or invalid holiday data.");
 
+            //LINQ filters the response to include only national public holidays
+            //to avoid separate looping holidays
+            //sorting by date makes it easier to find the next public holiday
             var nationalHolidays = holidays.Where(h => h.NationalHoliday == true &&
                 h.HolidayTypes!.Contains("Public")).OrderBy(h => h.Date).ToList();
             if (nationalHolidays.Count == 0)
                 throw new InvalidDataException("No national public holiday data.");
-
+            //check whether the workshop date matches a public holiday
             HolidayData? match = nationalHolidays.FirstOrDefault(h => h.Date == workshopDate);
             if (match is not null)
                 return new ApiResult(true, $"Workshop date is a public holiday: {match.Name}. " +
                     "Check travel timetables and venue opening times.");
-
+            //find the first public holiday occurring after the workshop date
             HolidayData? next = nationalHolidays.FirstOrDefault(h => h.Date > workshopDate);
             string nextMessage = next is null ? "No later national public holiday is listed for this year." :
                 $"Next national public holiday: {next.Name} ({next.Date:dd MMM yyyy}).";
             return new ApiResult(true, "The workshop date is not listed as a national public holiday. " + nextMessage);
         }
+        //handle expected public holiday API errors and return
+        //a readable message instead of interrupting the registration
         catch (Exception ex) when (ex is HttpRequestException or JsonException or
                                    OperationCanceledException or InvalidDataException or
                                    NotSupportedException or InvalidOperationException or UriFormatException)

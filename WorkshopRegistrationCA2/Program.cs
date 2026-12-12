@@ -7,6 +7,9 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 
 //reuse HttpClient through dependency injection and limit waiting time
+//to prevents the application from waiting too long
+//when an external API isn't available
+//so it keeps the API service separate from the Blazor page
 builder.Services.AddHttpClient<WorkshopApiService>(client =>
 {
     client.Timeout = TimeSpan.FromSeconds(10);

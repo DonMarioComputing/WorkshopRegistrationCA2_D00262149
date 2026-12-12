@@ -9,6 +9,9 @@ namespace WorkshopRegistrationCA2.Tests;
 [TestClass]
 public class ApiServiceTests
 {
+    
+    //use simulated HTTP responses so that unit tests do not depend
+    //on internet or changing live API data
     private static WorkshopApiService CreateService(HttpClient client)
         => new(client, new ConfigurationBuilder().Build());
 
@@ -164,6 +167,9 @@ public class ApiServiceTests
         Assert.IsFalse(result.Success);
     }
 
+    //verify that a weather API failure does not prevent
+    //the public holiday API from returning information
+
     [TestMethod]
     public async Task OneProviderFails_OtherStillReturnsInformation()
     {
@@ -175,6 +181,8 @@ public class ApiServiceTests
         Assert.IsTrue(results[1].Success);
     }
 
+    //simulate one API failing while the other returns valid data
+    //to tests whether the two API services operate independently
     private sealed class SplitProviderHandler : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
@@ -192,6 +200,8 @@ public class ApiServiceTests
         }
     }
 
+    //FakeHandler replaces real HTTP requests with predefined responses
+    //to allow successful and unsuccessful API responses to be tested
     private sealed class FakeHandler : HttpMessageHandler
     {
         private readonly HttpStatusCode status;

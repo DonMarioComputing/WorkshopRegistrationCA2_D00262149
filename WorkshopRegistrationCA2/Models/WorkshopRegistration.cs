@@ -20,6 +20,8 @@ public class WorkshopRegistration
         WorkshopDate = workshopDate;
     }
 
+    //override ToString to return the registration details in a readable format
+    //Blazor page uses this method to display the confirmation
     public override string ToString()
     {
         return $"{FirstName} (age {Age}) - {Workshop}, " +

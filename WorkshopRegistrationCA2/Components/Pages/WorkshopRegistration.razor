@@ -133,7 +133,6 @@
         holiday = null;
         errors = RegistrationValidator.Validate(firstName, ageText, workshop);
         if (errors.Count > 0) return;
-
         int age = int.Parse(ageText, System.Globalization.CultureInfo.InvariantCulture);
         DateOnly currentDate = WorkshopSchedule.NextSaturday(WorkshopSchedule.TodayInDublin());
         if (workshopDate != currentDate)
@@ -156,8 +155,11 @@
         try
         {
             //start both requests independently so a handled failure in one doesn't cancel the other
+            //so they can run concurrently withhout waiting for one request to finish 
+            //before starting the other
             Task<ApiResult> weatherTask = ApiService.GetWeatherAsync(registration.WorkshopDate);
             Task<ApiResult> holidayTask = ApiService.GetHolidayAsync(registration.WorkshopDate);
+            //await for both API requests to complete before displaying the results
             await Task.WhenAll(weatherTask, holidayTask);
             weather = await weatherTask;
             holiday = await holidayTask;

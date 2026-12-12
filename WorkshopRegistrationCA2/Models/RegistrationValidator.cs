@@ -31,6 +31,9 @@ public static class RegistrationValidator
             errors.Add($"Your first name must be between " +
                 $"{MinimumNameLength} and {MaximumNameLength} characters.");
         }
+
+        // Use a regular expression to reject numbers and invalid special characters
+        //(Reference: https://learn.microsoft.com/en-us/dotnet/api/system.text.regularexpressions.regex.ismatch?view=net-11.0)
         else if (!Regex.IsMatch(name, @"^[\p{L}][\p{L} '\-]*$"))
             errors.Add("Use letters, spaces, apostrophes or hyphens in your name.");
 
